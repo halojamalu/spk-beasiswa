@@ -69,8 +69,10 @@ class FuzzyAhpController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'periode_id' => 'required|exists:periode_seleksi,id',
-            'perbandingan' => 'required|array',
+            'periode_id'    => 'required|exists:periode_seleksi,id',
+            'perbandingan'  => 'required|array',
+            // min:0.1 mencakup 1/9 ≈ 0.1111; max:9 sesuai skala Saaty
+            'perbandingan.*' => 'required|numeric|min:0.1|max:9',
         ]);
 
         DB::beginTransaction();

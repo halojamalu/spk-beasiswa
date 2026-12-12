@@ -40,21 +40,26 @@ class FuzzyAhpService
      */
     public function crispToFuzzy($crisp)
     {
-        $crisp = round($crisp);
-        
-        if (isset($this->fuzzyScale[$crisp])) {
-            return $this->fuzzyScale[$crisp];
+        $crisp = (float) $crisp;
+
+        // Nilai bilangan bulat 1–9 (atau mendekati, mis. 2.9999 → 3)
+        if ($crisp >= 1) {
+            $crispInt = (int) round($crisp);
+            if (isset($this->fuzzyScale[$crispInt])) {
+                return $this->fuzzyScale[$crispInt];
+            }
         }
-        
-        // Jika nilai reciprocal (1/x)
-        if ($crisp < 1 && $crisp > 0) {
-            $inverseCrisp = round(1 / $crisp);
+
+        // Nilai resiprokal (0 < crisp < 1), mis. 1/3 ≈ 0.3333
+        // round() dilakukan pada 1/crisp, bukan pada crisp itu sendiri
+        if ($crisp > 0 && $crisp < 1) {
+            $inverseCrisp = (int) round(1 / $crisp);
             if (isset($this->fuzzyScale[$inverseCrisp])) {
                 $fuzzy = $this->fuzzyScale[$inverseCrisp];
                 return [1 / $fuzzy[2], 1 / $fuzzy[1], 1 / $fuzzy[0]];
             }
         }
-        
+
         return [1, 1, 1];
     }
 
